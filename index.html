@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Craftly – Lagerverwaltung für Handwerker. Kostenlos.</title>
+    <meta name="description" content="Craftly ist die kostenlose digitale Lagerverwaltung für Handwerksbetriebe. Einfach. Übersichtlich. Ohne Abo.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* ===== Reset & Base ===== */
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', sans-serif;
+            color: #1F2937;
+            line-height: 1.6;
+            overflow-x: hidden;
+            background: #fff;
+        }
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
+        img { max-width: 100%; display: block; }
+
+        /* ===== Utilities ===== */
+        .container { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+        .section-label {
+            display: inline-block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #E8731A;
+            margin-bottom: 12px;
+        }
+        .section-title {
+            font-size: 2.2rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 16px;
+        }
+        .section-subtitle {
+            font-size: 1.1rem;
+            color: #6B7280;
+            max-width: 600px;
+            margin: 0 auto 48px;
+        }
+        .text-center { text-align: center; }
+        .btn {
+            display: inline-block;
+            padding: 14px 32px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            font-family: inherit;
+        }
+        .btn-primary {
+            background: #E8731A;
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(232, 115, 26, 0.35);
+        }
+        .btn-primary:hover {
+            background: #d4660f;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(232, 115, 26, 0.45);
+        }
+        .btn-outline {
+            background: transparent;
+            color: #E8731A;
+            border: 2px solid #E8731A;
+        }
+        .btn-outline:hover {
+            background: #E8731A;
+            color: #fff;
+        }
+
+        /* ===== Animations ===== */
+        .fade-up {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        .fade-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ===== Navigation ===== */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0,0,0,0.06);
+            transition: box-shadow 0.3s ease;
+        }
+        .navbar.scrolled {
+            box-shadow: 0 2px 20px rgba(0,0,0,0.08);
+        }
+        .navbar .container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 72px;
+        }
+        .logo {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #1F2937;
+        }
+        .logo span { color: #E8731A; }
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+        }
+        .nav-links a {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #4B5563;
+            transition: color 0.2s;
+        }
+        .nav-links a:hover { color: #E8731A; }
+        .nav-cta { margin-left: 8px; }
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 4px;
+        }
+        .hamburger span {
+            display: block;
+            width: 24px;
+            height: 2.5px;
+            background: #1F2937;
+            border-radius: 2px;
+            transition: all 0.3s ease;
+        }
+        .hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+        .hamburger.active span:nth-child(2) { opacity: 0; }
+        .hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+
+        /* ===== Hero ===== */
+        .hero {
+            padding: 140px 0 80px;
+            background: linear-gradient(165deg, #FFF7ED 0%, #FFF 50%, #F0F9FF 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        .hero .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+        .hero-content h1 {
+            font-size: 3.2rem;
+            font-weight: 800;
+            line-height: 1.15;
+            margin-bottom: 20px;
+        }
+        .hero-content h1 .highlight {
+            color: #E8731A;
+            position: relative;
+        }
+        .hero-content p {
+            font-size: 1.15rem;
+            color: #6B7280;
+            margin-bottom: 32px;
+            max-width: 480px;
+        }
+        .hero-buttons { display: flex; gap: 16px; flex-wrap: wrap; }
+        .hero-visual {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        /* CSS Mockup */
+        .mockup {
+            width: 380px;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.12);
+            overflow: hidden;
+            border: 1px solid rgba(0,0,0,0.06);
+        }
+        .mockup-header {
+            background: #1F2937;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .mockup-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+        .mockup-dot.red { background: #EF4444; }
+        .mockup-dot.yellow { background: #F59E0B; }
+        .mockup-dot.green { background: #22C55E; }
+        .mockup-body { padding: 20px; }
+        .mockup-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            background: #F9FAFB;
+            border: 1px solid #F3F4F6;
+        }
+        .mockup-row-left { display: flex; align-items: center; gap: 12px; }
+        .mockup-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            color: #fff;
+        }
+        .mockup-text-group small { color: #9CA3AF; font-size: 0.75rem; }
+        .mockup-text-group strong { display: block; font-size: 0.85rem; }
+        .mockup-badge {
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+        .badge-green { background: #D1FAE5; color: #065F46; }
+        .badge-yellow { background: #FEF3C7; color: #92400E; }
+        .badge-red { background: #FEE2E2; color: #991B1B; }
+        .floating-card {
+            position: absolute;
+            background: #fff;
+            border-radius: 12px;
+            padding: 12px 16px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            animation: float 3s ease-in-out infinite;
+        }
+        .floating-card.card-top {
+            top: 10px;
+            right: -20px;
+            animation-delay: 0s;
+        }
+        .floating-card.card-bottom {
+            bottom: 30px;
+            left: -20px;
+            animation-delay: 1.5s;
+        }
+        .floating-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* ===== Problem Section ===== */
+        .problem {
+            padding: 100px 0;
+            background: #F9FAFB;
+        }
+        .problem-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .problem-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 32px;
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+            border: 1px solid #F3F4F6;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .problem-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+        }
+        .problem-icon {
+            width: 48px;
+            height: 48px;
+            min-width: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            background: #FEF3C7;
+            color: #D97706;
+        }
+        .problem-card h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 6px; }
+        .problem-card p { font-size: 0.9rem; color: #6B7280; line-height: 1.5; }
+
+        /* ===== Features Section ===== */
+        .features {
+            padding: 100px 0;
+        }
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 32px;
+        }
+        .feature-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 36px;
+            border: 1px solid #E5E7EB;
+            transition: all 0.3s ease;
+        }
+        .feature-card:hover {
+            border-color: #E8731A;
+            box-shadow: 0 8px 30px rgba(232, 115, 26, 0.1);
+        }
+        .feature-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            color: #fff;
+        }
+        .feature-card h3 { font-size: 1.15rem; font-weight: 700; margin-bottom: 10px; }
+        .feature-card p { font-size: 0.95rem; color: #6B7280; }
+
+        /* ===== How It Works ===== */
+        .how-it-works {
+            padding: 100px 0;
+            background: #F9FAFB;
+        }
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+            position: relative;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .steps::before {
+            content: '';
+            position: absolute;
+            top: 44px;
+            left: 15%;
+            right: 15%;
+            height: 3px;
+            background: linear-gradient(90deg, #E8731A, #F59E0B);
+            border-radius: 2px;
+        }
+        .step {
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+        .step-number {
+            width: 88px;
+            height: 88px;
+            border-radius: 50%;
+            background: #fff;
+            border: 3px solid #E8731A;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+            font-size: 1.6rem;
+            color: #E8731A;
+        }
+        .step h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; }
+        .step p { font-size: 0.9rem; color: #6B7280; max-width: 240px; margin: 0 auto; }
+
+        /* ===== Vorteile ===== */
+        .benefits {
+            padding: 100px 0;
+        }
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+        }
+        .benefit-card {
+            text-align: center;
+            padding: 36px 24px;
+            border-radius: 16px;
+            background: #fff;
+            border: 1px solid #E5E7EB;
+            transition: all 0.3s ease;
+        }
+        .benefit-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+        }
+        .benefit-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 1.5rem;
+        }
+        .benefit-card h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; }
+        .benefit-card p { font-size: 0.9rem; color: #6B7280; }
+
+        /* ===== Social Proof / Zahlen ===== */
+        .social-proof {
+            padding: 80px 0;
+            background: linear-gradient(135deg, #1F2937 0%, #374151 100%);
+            color: #fff;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 800;
+            color: #F59E0B;
+            margin-bottom: 8px;
+        }
+        .stat-label {
+            font-size: 1rem;
+            color: #D1D5DB;
+        }
+
+        /* ===== FAQ ===== */
+        .faq {
+            padding: 100px 0;
+            background: #F9FAFB;
+        }
+        .faq-list {
+            max-width: 720px;
+            margin: 0 auto;
+        }
+        .faq-item {
+            background: #fff;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            border: 1px solid #E5E7EB;
+            overflow: hidden;
+            transition: box-shadow 0.3s ease;
+        }
+        .faq-item:hover {
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        .faq-question {
+            width: 100%;
+            background: none;
+            border: none;
+            padding: 22px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #1F2937;
+            text-align: left;
+        }
+        .faq-question i {
+            font-size: 0.85rem;
+            color: #9CA3AF;
+            transition: transform 0.3s ease;
+        }
+        .faq-item.active .faq-question i { transform: rotate(180deg); }
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+        }
+        .faq-answer-inner {
+            padding: 0 28px 22px;
+            color: #6B7280;
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+
+        /* ===== CTA / Newsletter ===== */
+        .cta-section {
+            padding: 100px 0;
+            background: linear-gradient(165deg, #FFF7ED 0%, #FEF3C7 100%);
+        }
+        .cta-box {
+            max-width: 640px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        .cta-box h2 {
+            font-size: 2.4rem;
+            font-weight: 800;
+            margin-bottom: 16px;
+        }
+        .cta-box p {
+            font-size: 1.1rem;
+            color: #6B7280;
+            margin-bottom: 36px;
+        }
+        .newsletter-form {
+            display: flex;
+            gap: 12px;
+            max-width: 480px;
+            margin: 0 auto;
+        }
+        .newsletter-form input {
+            flex: 1;
+            padding: 14px 20px;
+            border: 2px solid #E5E7EB;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        .newsletter-form input:focus { border-color: #E8731A; }
+        .newsletter-form .btn { white-space: nowrap; }
+        .form-hint {
+            font-size: 0.8rem;
+            color: #9CA3AF;
+            margin-top: 12px;
+        }
+        .newsletter-success {
+            display: none;
+            padding: 20px;
+            background: #D1FAE5;
+            border-radius: 10px;
+            color: #065F46;
+            font-weight: 600;
+            margin-top: 16px;
+        }
+
+        /* ===== Footer ===== */
+        .footer {
+            background: #1F2937;
+            color: #9CA3AF;
+            padding: 60px 0 30px;
+        }
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        .footer-brand .logo { color: #fff; margin-bottom: 12px; }
+        .footer-brand p { font-size: 0.9rem; line-height: 1.6; }
+        .footer-col h4 {
+            color: #fff;
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+        .footer-col a {
+            display: block;
+            font-size: 0.9rem;
+            color: #9CA3AF;
+            padding: 4px 0;
+            transition: color 0.2s;
+        }
+        .footer-col a:hover { color: #F59E0B; }
+        .footer-social {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+        }
+        .footer-social a {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            background: #374151;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            color: #9CA3AF;
+            transition: all 0.3s;
+        }
+        .footer-social a:hover { background: #E8731A; color: #fff; }
+        .footer-bottom {
+            border-top: 1px solid #374151;
+            padding-top: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+        }
+
+        /* ===== Mobile Nav Overlay ===== */
+        .mobile-nav {
+            position: fixed;
+            top: 72px;
+            left: 0;
+            width: 100%;
+            background: #fff;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 24px;
+            transform: translateY(-120%);
+            transition: transform 0.3s ease;
+            z-index: 999;
+        }
+        .mobile-nav.open { transform: translateY(0); }
+        .mobile-nav a {
+            display: block;
+            padding: 14px 0;
+            font-size: 1.05rem;
+            font-weight: 500;
+            color: #4B5563;
+            border-bottom: 1px solid #F3F4F6;
+        }
+        .mobile-nav a:last-child { border: none; }
+        .mobile-nav .btn {
+            width: 100%;
+            text-align: center;
+            margin-top: 12px;
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 1024px) {
+            .hero .container { grid-template-columns: 1fr; text-align: center; }
+            .hero-content p { margin: 0 auto 32px; }
+            .hero-buttons { justify-content: center; }
+            .hero-visual { margin-top: 40px; }
+            .features-grid { grid-template-columns: repeat(2, 1fr); }
+            .benefits-grid { grid-template-columns: repeat(2, 1fr); }
+            .footer-grid { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .hamburger { display: flex; }
+            .hero-content h1 { font-size: 2.4rem; }
+            .section-title { font-size: 1.8rem; }
+            .problem-grid { grid-template-columns: 1fr; }
+            .features-grid { grid-template-columns: 1fr; }
+            .steps { grid-template-columns: 1fr; gap: 32px; }
+            .steps::before { display: none; }
+            .benefits-grid { grid-template-columns: 1fr; max-width: 360px; margin: 0 auto; }
+            .stats-grid { grid-template-columns: 1fr; gap: 32px; }
+            .stat-number { font-size: 2.4rem; }
+            .newsletter-form { flex-direction: column; }
+            .cta-box h2 { font-size: 1.8rem; }
+            .footer-grid { grid-template-columns: 1fr; }
+            .footer-bottom { flex-direction: column; gap: 12px; text-align: center; }
+            .mockup { width: 300px; }
+            .floating-card { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== Navigation ===== -->
+<nav class="navbar" id="navbar">
+    <div class="container">
+        <a href="#" class="logo">Craft<span>ly</span></a>
+        <div class="nav-links">
+            <a href="#features">Features</a>
+            <a href="#how-it-works">So funktioniert's</a>
+            <a href="#benefits">Vorteile</a>
+            <a href="#faq">FAQ</a>
+            <a href="#cta" class="btn btn-primary nav-cta">Kostenlos starten</a>
+        </div>
+        <button class="hamburger" id="hamburger" aria-label="Menü öffnen">
+            <span></span><span></span><span></span>
+        </button>
+    </div>
+</nav>
+
+<!-- Mobile Nav -->
+<div class="mobile-nav" id="mobileNav">
+    <a href="#features" class="mobile-link">Features</a>
+    <a href="#how-it-works" class="mobile-link">So funktioniert's</a>
+    <a href="#benefits" class="mobile-link">Vorteile</a>
+    <a href="#faq" class="mobile-link">FAQ</a>
+    <a href="#cta" class="btn btn-primary mobile-link">Kostenlos starten</a>
+</div>
+
+<!-- ===== Hero ===== -->
+<section class="hero">
+    <div class="container">
+        <div class="hero-content fade-up">
+            <h1>Handwerk.<br><span class="highlight">Einfach.</span> Digital.</h1>
+            <p>Craftly ist die kostenlose Lagerverwaltung, die speziell für Handwerksbetriebe entwickelt wurde. Schluss mit Zettelwirtschaft &ndash; behalten Sie Ihr Material immer im Blick.</p>
+            <div class="hero-buttons">
+                <a href="#cta" class="btn btn-primary">Kostenlos starten <i class="fas fa-arrow-right" style="margin-left:8px"></i></a>
+                <a href="#features" class="btn btn-outline">Mehr erfahren</a>
+            </div>
+        </div>
+        <div class="hero-visual fade-up">
+            <div class="mockup">
+                <div class="mockup-header">
+                    <span class="mockup-dot red"></span>
+                    <span class="mockup-dot yellow"></span>
+                    <span class="mockup-dot green"></span>
+                </div>
+                <div class="mockup-body">
+                    <div class="mockup-row">
+                        <div class="mockup-row-left">
+                            <div class="mockup-icon" style="background:#3B82F6"><i class="fas fa-bolt"></i></div>
+                            <div class="mockup-text-group">
+                                <strong>Kabel NYM-J 5x2,5</strong>
+                                <small>Elektro &middot; 120m</small>
+                            </div>
+                        </div>
+                        <span class="mockup-badge badge-green">Auf Lager</span>
+                    </div>
+                    <div class="mockup-row">
+                        <div class="mockup-row-left">
+                            <div class="mockup-icon" style="background:#8B5CF6"><i class="fas fa-faucet-drip"></i></div>
+                            <div class="mockup-text-group">
+                                <strong>Kupferrohr 22mm</strong>
+                                <small>Sanitär &middot; 8 Stk.</small>
+                            </div>
+                        </div>
+                        <span class="mockup-badge badge-yellow">Wenig</span>
+                    </div>
+                    <div class="mockup-row">
+                        <div class="mockup-row-left">
+                            <div class="mockup-icon" style="background:#EF4444"><i class="fas fa-fire"></i></div>
+                            <div class="mockup-text-group">
+                                <strong>Thermostatventil DN15</strong>
+                                <small>Heizung &middot; 0 Stk.</small>
+                            </div>
+                        </div>
+                        <span class="mockup-badge badge-red">Leer</span>
+                    </div>
+                </div>
+            </div>
+            <div class="floating-card card-top">
+                <div class="floating-icon" style="background:#22C55E"><i class="fas fa-check"></i></div>
+                <span>Bestellung aufgegeben</span>
+            </div>
+            <div class="floating-card card-bottom">
+                <div class="floating-icon" style="background:#3B82F6"><i class="fas fa-chart-line"></i></div>
+                <span>32% weniger Fehlbestand</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== Problem ===== -->
+<section class="problem" id="problem">
+    <div class="container text-center">
+        <span class="section-label fade-up">Das Problem</span>
+        <h2 class="section-title fade-up">Kennen Sie das?</h2>
+        <p class="section-subtitle fade-up">Viele Handwerksbetriebe kämpfen täglich mit den gleichen Herausforderungen bei der Materialverwaltung.</p>
+        <div class="problem-grid">
+            <div class="problem-card fade-up">
+                <div class="problem-icon"><i class="fas fa-clipboard-list"></i></div>
+                <div>
+                    <h3>Zettelwirtschaft im Lager</h3>
+                    <p>Handgeschriebene Listen, die niemand mehr findet. Keiner weiß genau, was noch da ist und was fehlt.</p>
+                </div>
+            </div>
+            <div class="problem-card fade-up">
+                <div class="problem-icon"><i class="fas fa-truck"></i></div>
+                <div>
+                    <h3>Unnötige Fahrten zum Großhandel</h3>
+                    <p>Auf der Baustelle merken Sie: Material fehlt. Die Fahrt zum Händler kostet Zeit und Nerven.</p>
+                </div>
+            </div>
+            <div class="problem-card fade-up">
+                <div class="problem-icon"><i class="fas fa-coins"></i></div>
+                <div>
+                    <h3>Geld in Regalen gebunden</h3>
+                    <p>Zu viel bestellt, zu wenig verbraucht &ndash; teures Material verstaubt im Regal und bindet Kapital.</p>
+                </div>
+            </div>
+            <div class="problem-card fade-up">
+                <div class="problem-icon"><i class="fas fa-ban"></i></div>
+                <div>
+                    <h3>Keine passende Software</h3>
+                    <p>Bestehende Lösungen sind teuer, kompliziert und nicht für das Handwerk gemacht.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== Features ===== -->
+<section class="features" id="features">
+    <div class="container text-center">
+        <span class="section-label fade-up">Die Lösung</span>
+        <h2 class="section-title fade-up">Alles, was Ihr Lager braucht</h2>
+        <p class="section-subtitle fade-up">Craftly gibt Ihnen die Werkzeuge, um Ihr Material effizient zu verwalten &ndash; ohne Schulung, ohne Abo.</p>
+        <div class="features-grid">
+            <div class="feature-card fade-up">
+                <div class="feature-icon" style="background: linear-gradient(135deg, #3B82F6, #2563EB)"><i class="fas fa-warehouse"></i></div>
+                <h3>Lagerverwaltung</h3>
+                <p>Alle Materialien an einem Ort. Kategorien, Lagerorte und Mengen immer aktuell &ndash; auch vom Handy aus.</p>
+            </div>
+            <div class="feature-card fade-up">
+                <div class="feature-icon" style="background: linear-gradient(135deg, #8B5CF6, #7C3AED)"><i class="fas fa-cart-shopping"></i></div>
+                <h3>Bestellungen</h3>
+                <p>Material geht zur Neige? Erstellen Sie Bestelllisten mit einem Klick und bestellen Sie direkt beim Großhandel.</p>
+            </div>
+            <div class="feature-card fade-up">
+                <div class="feature-icon" style="background: linear-gradient(135deg, #F59E0B, #D97706)"><i class="fas fa-clipboard-check"></i></div>
+                <h3>Inventur</h3>
+                <p>Digitale Inventur in Minuten statt Stunden. Scannen, zählen, fertig &ndash; mit automatischer Differenzberechnung.</p>
+            </div>
+            <div class="feature-card fade-up">
+                <div class="feature-icon" style="background: linear-gradient(135deg, #22C55E, #16A34A)"><i class="fas fa-chart-pie"></i></div>
+                <h3>Bestandsoptimierung</h3>
+                <p>Intelligente Vorschläge für Mindestbestände. Nie wieder zu viel oder zu wenig Material auf Lager.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== How It Works ===== -->
+<section class="how-it-works" id="how-it-works">
+    <div class="container text-center">
+        <span class="section-label fade-up">In 3 Schritten</span>
+        <h2 class="section-title fade-up">So funktioniert's</h2>
+        <p class="section-subtitle fade-up">Einfacher geht's nicht. In wenigen Minuten ist Ihr digitales Lager einsatzbereit.</p>
+        <div class="steps">
+            <div class="step fade-up">
+                <div class="step-number"><i class="fas fa-user-plus"></i></div>
+                <h3>Kostenlos registrieren</h3>
+                <p>Erstellen Sie in 30 Sekunden Ihr Konto. Keine Kreditkarte, kein Abo, kein Kleingedrucktes.</p>
+            </div>
+            <div class="step fade-up">
+                <div class="step-number"><i class="fas fa-boxes-stacked"></i></div>
+                <h3>Lager anlegen</h3>
+                <p>Fügen Sie Ihre Materialien hinzu &ndash; manuell oder per Scan. Ordnen Sie Kategorien und Lagerorte zu.</p>
+            </div>
+            <div class="step fade-up">
+                <div class="step-number"><i class="fas fa-rocket"></i></div>
+                <h3>Loslegen</h3>
+                <p>Verwalten Sie Ihr Lager von überall. Buchen Sie Zu- und Abgänge, erstellen Sie Bestellungen und behalten Sie den Überblick.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== Benefits ===== -->
+<section class="benefits" id="benefits">
+    <div class="container text-center">
+        <span class="section-label fade-up">Ihre Vorteile</span>
+        <h2 class="section-title fade-up">Warum Craftly?</h2>
+        <p class="section-subtitle fade-up">Wir haben Craftly für Handwerker gebaut, die keine Zeit für komplizierte Software haben.</p>
+        <div class="benefits-grid">
+            <div class="benefit-card fade-up">
+                <div class="benefit-icon" style="background: #D1FAE5; color: #16A34A;"><i class="fas fa-gift"></i></div>
+                <h3>100% kostenlos</h3>
+                <p>Keine versteckten Kosten. Kein Abo. Kein Premium-Modell. Einfach kostenlos.</p>
+            </div>
+            <div class="benefit-card fade-up">
+                <div class="benefit-icon" style="background: #DBEAFE; color: #2563EB;"><i class="fas fa-feather"></i></div>
+                <h3>Kinderleicht</h3>
+                <p>Intuitive Bedienung ohne Schulung. Wenn Sie WhatsApp können, können Sie Craftly.</p>
+            </div>
+            <div class="benefit-card fade-up">
+                <div class="benefit-icon" style="background: #FEF3C7; color: #D97706;"><i class="fas fa-clock"></i></div>
+                <h3>Zeitsparend</h3>
+                <p>Weniger Suchzeit, weniger Fahrten, weniger Stress. Mehr Zeit fürs Handwerk.</p>
+            </div>
+            <div class="benefit-card fade-up">
+                <div class="benefit-icon" style="background: #FCE7F3; color: #DB2777;"><i class="fas fa-shield-halved"></i></div>
+                <h3>DSGVO-konform</h3>
+                <p>Server in Deutschland. Ihre Daten gehören Ihnen &ndash; und bleiben in Deutschland.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== Social Proof / Zahlen ===== -->
+<section class="social-proof">
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat fade-up">
+                <div class="stat-number" data-target="1000000" data-suffix="">1 Mio.</div>
+                <div class="stat-label">Handwerksbetriebe in Deutschland</div>
+            </div>
+            <div class="stat fade-up">
+                <div class="stat-number" data-target="70" data-suffix="%">70%</div>
+                <div class="stat-label">ohne digitale Lagerlösung</div>
+            </div>
+            <div class="stat fade-up">
+                <div class="stat-number" data-target="0" data-suffix="€">0 €</div>
+                <div class="stat-label">kostet Craftly &ndash; für immer</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== FAQ ===== -->
+<section class="faq" id="faq">
+    <div class="container text-center">
+        <span class="section-label fade-up">Häufige Fragen</span>
+        <h2 class="section-title fade-up">FAQ</h2>
+        <p class="section-subtitle fade-up">Haben Sie Fragen? Hier finden Sie Antworten auf die häufigsten.</p>
+        <div class="faq-list">
+            <div class="faq-item fade-up">
+                <button class="faq-question">
+                    Ist Craftly wirklich kostenlos?
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                <div class="faq-answer">
+                    <div class="faq-answer-inner">Ja, Craftly ist und bleibt zu 100% kostenlos. Kein Abo, keine versteckten Kosten, kein Premium-Upgrade. Wir finanzieren uns anders &ndash; nicht über Ihre Geldbörse.</div>
+                </div>
+            </div>
+            <div class="faq-item fade-up">
+                <button class="faq-question">
+                    Für welche Gewerke ist Craftly geeignet?
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                <div class="faq-answer">
+                    <div class="faq-answer-inner">Craftly ist für alle Handwerksberufe geeignet: Elektriker, Sanitär/Heizung/Klima, Maler, Schreiner, Dachdecker, Zimmerer und viele mehr. Überall, wo Material verwaltet werden muss, hilft Craftly.</div>
+                </div>
+            </div>
+            <div class="faq-item fade-up">
+                <button class="faq-question">
+                    Wie steht es um den Datenschutz?
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                <div class="faq-answer">
+                    <div class="faq-answer-inner">Datenschutz hat für uns höchste Priorität. Alle Daten werden auf Servern in Deutschland gespeichert und wir sind vollständig DSGVO-konform. Ihre Daten werden niemals an Dritte weitergegeben oder verkauft.</div>
+                </div>
+            </div>
+            <div class="faq-item fade-up">
+                <button class="faq-question">
+                    Brauche ich eine Schulung?
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                <div class="faq-answer">
+                    <div class="faq-answer-inner">Nein. Craftly ist so einfach wie eine Handy-App. Die meisten Nutzer sind innerhalb von 5 Minuten startklar. Und wenn Sie doch eine Frage haben, sind wir per Chat für Sie da.</div>
+                </div>
+            </div>
+            <div class="faq-item fade-up">
+                <button class="faq-question">
+                    Kann ich Craftly auf dem Handy nutzen?
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                <div class="faq-answer">
+                    <div class="faq-answer-inner">Ja! Craftly funktioniert im Browser auf jedem Gerät &ndash; Smartphone, Tablet und PC. Eine native App für iOS und Android ist ebenfalls in Planung.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== CTA / Newsletter ===== -->
+<section class="cta-section" id="cta">
+    <div class="container">
+        <div class="cta-box fade-up">
+            <span class="section-label">Bereit?</span>
+            <h2>Starten Sie jetzt &ndash;<br>kostenlos und unverbindlich</h2>
+            <p>Tragen Sie sich in unsere Warteliste ein und gehören Sie zu den Ersten, die Craftly nutzen können.</p>
+            <form class="newsletter-form" id="newsletterForm">
+                <input type="email" placeholder="Ihre E-Mail-Adresse" required aria-label="E-Mail-Adresse">
+                <button type="submit" class="btn btn-primary">Jetzt starten</button>
+            </form>
+            <p class="form-hint">Kein Spam. Jederzeit abmeldbar. Versprochen.</p>
+            <div class="newsletter-success" id="newsletterSuccess">
+                <i class="fas fa-check-circle"></i> Vielen Dank! Sie sind auf der Warteliste. Wir melden uns bald bei Ihnen.
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== Footer ===== -->
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <div class="logo">Craft<span>ly</span></div>
+                <p>Die kostenlose Lagerverwaltung für das deutsche Handwerk. Einfach, digital und immer griffbereit.</p>
+                <div class="footer-social">
+                    <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                    <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Produkt</h4>
+                <a href="#features">Features</a>
+                <a href="#how-it-works">So funktioniert's</a>
+                <a href="#benefits">Vorteile</a>
+                <a href="#faq">FAQ</a>
+            </div>
+            <div class="footer-col">
+                <h4>Unternehmen</h4>
+                <a href="#">Über uns</a>
+                <a href="#">Blog</a>
+                <a href="#">Karriere</a>
+                <a href="#">Kontakt</a>
+            </div>
+            <div class="footer-col">
+                <h4>Rechtliches</h4>
+                <a href="#">Impressum</a>
+                <a href="#">Datenschutz</a>
+                <a href="#">AGB</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>&copy; 2026 Craftly. Alle Rechte vorbehalten.</span>
+            <span>Mit <i class="fas fa-heart" style="color:#E8731A"></i> für das Handwerk gemacht.</span>
+        </div>
+    </div>
+</footer>
+
+<script>
+    // ===== Navbar scroll effect =====
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+        navbar.classList.toggle('scrolled', window.scrollY > 10);
+    });
+
+    // ===== Hamburger Menu =====
+    const hamburger = document.getElementById('hamburger');
+    const mobileNav = document.getElementById('mobileNav');
+
+    hamburger.addEventListener('click', () => {
+        hamburger.classList.toggle('active');
+        mobileNav.classList.toggle('open');
+    });
+
+    // Close mobile nav on link click
+    document.querySelectorAll('.mobile-link').forEach(link => {
+        link.addEventListener('click', () => {
+            hamburger.classList.remove('active');
+            mobileNav.classList.remove('open');
+        });
+    });
+
+    // ===== Fade-up on scroll =====
+    const fadeEls = document.querySelectorAll('.fade-up');
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+            }
+        });
+    }, { threshold: 0.1 });
+
+    fadeEls.forEach(el => observer.observe(el));
+
+    // ===== FAQ Accordion =====
+    document.querySelectorAll('.faq-question').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const item = btn.parentElement;
+            const answer = item.querySelector('.faq-answer');
+            const isActive = item.classList.contains('active');
+
+            // Close all
+            document.querySelectorAll('.faq-item').forEach(i => {
+                i.classList.remove('active');
+                i.querySelector('.faq-answer').style.maxHeight = null;
+            });
+
+            // Open clicked (if wasn't active)
+            if (!isActive) {
+                item.classList.add('active');
+                answer.style.maxHeight = answer.scrollHeight + 'px';
+            }
+        });
+    });
+
+    // ===== Counter Animation =====
+    const statNumbers = document.querySelectorAll('.stat-number');
+    const counterObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                animateCounter(entry.target);
+                counterObserver.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.5 });
+
+    statNumbers.forEach(el => counterObserver.observe(el));
+
+    function animateCounter(el) {
+        const target = parseInt(el.dataset.target);
+        const suffix = el.dataset.suffix;
+        const duration = 2000;
+        const startTime = performance.now();
+
+        function update(currentTime) {
+            const elapsed = currentTime - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+            const eased = 1 - Math.pow(1 - progress, 3); // ease-out cubic
+
+            const current = Math.floor(eased * target);
+
+            if (target === 1000000) {
+                el.textContent = (current / 1000000).toFixed(current < 1000000 ? 1 : 0).replace('.', ',') + ' Mio.';
+                if (progress >= 1) el.textContent = '1 Mio.';
+            } else if (target === 0) {
+                el.textContent = '0 ' + suffix;
+            } else {
+                el.textContent = current + suffix;
+            }
+
+            if (progress < 1) requestAnimationFrame(update);
+        }
+        requestAnimationFrame(update);
+    }
+
+    // ===== Newsletter Form =====
+    document.getElementById('newsletterForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        this.style.display = 'none';
+        document.querySelector('.form-hint').style.display = 'none';
+        document.getElementById('newsletterSuccess').style.display = 'block';
+    });
+
+    // ===== Smooth scroll for nav links (offset for sticky nav) =====
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+            const targetId = this.getAttribute('href');
+            if (targetId === '#') return;
+            e.preventDefault();
+            const target = document.querySelector(targetId);
+            if (target) {
+                const offset = 80;
+                const top = target.getBoundingClientRect().top + window.pageYOffset - offset;
+                window.scrollTo({ top, behavior: 'smooth' });
+            }
+        });
+    });
+</script>
+</body>
+</html>
